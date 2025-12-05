@@ -1,0 +1,36 @@
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# --- Virtual envs ---
+.venv/
+env/
+venv/
+
+# --- UV cache ---
+.uv/
+
+# --- MLflow ---
+mlruns/
+mlflow_artifacts/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- OS files ---
+.DS_Store
+.python-version
+
+# --- Builds ---
+dist/
+build/
+*.egg-info/
+
+# --- Environment files ---
+.env
+.env.*
+*.sqlite3
+
