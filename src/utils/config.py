@@ -37,6 +37,12 @@ RANDOM_STATE: int = 3
 # TEXT PREPROCESSING / EXPERIMENT GRID
 # =============================================================================
 
+# DEFAULT values for TextPreprocessor
+NB_FEATURES_DEFAULT: int = 5000
+DEFAULT_TOKEN_REGEX: str = r"(\S+)"
+LOWERCASE_DEFAULT: bool = False
+STOP_WORDS_DEFAULT = None
+
 # Vocabulary sizes to explore in experiments
 NB_FEATURES_GRID = [1000, 2500, 5000, 10000]
 
