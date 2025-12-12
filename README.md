@@ -1,93 +1,180 @@
-# Spam_detection
+# Spam Detection NLP Pipeline
 
+A production-ready NLP pipeline for spam detection on SMS and email messages using text classification.
 
+## Overview
 
-## Getting started
+This project transforms notebook-based spam detection experiments into a modular, testable production pipeline. Following enterprise software engineering practices, it provides:
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **Modular architecture** with separated components (DataProcessor, TextPreprocessor, ModelTrainer, Evaluator)
+- **Configurable text preprocessing** enabling systematic hyperparameter exploration
+- **Cross-domain analysis** evaluating SMS-to-Email and Email-to-SMS transfer learning
+- **MLflow integration** for comprehensive experiment tracking and reproducibility
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+The pipeline is designed to optimize spam detection across different communication channels while maintaining clean, maintainable code.
 
-## Add your files
+## Dataset Description
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+The project uses two spam detection datasets:
+
+- **SMS Spam Dataset**: Short text messages (typically 50-150 characters) labeled as spam or ham
+- **Email Spam Dataset**: Longer email messages labeled as spam or ham
+
+Both datasets contain:
+- `message` column: Raw text content
+- `label` column: Binary classification (spam/ham)
+
+Datasets are stored as CSV files in the `data/` directory and provided as part of the IMT Atlantique Data Science Toolkit course material.
+
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/Naleyan/spam_detection.git
-git branch -M main
-git push -uf origin main
+spam_detection/
+├── data/
+│ ├── sms_spam.csv
+│ └── email_spam.csv
+├── src/
+│ ├── spam_detection/
+│ │ ├── data_processor.py
+│ │ ├── text_preprocessor.py
+│ │ ├── model_trainer.py
+│ │ └── evaluator.py
+│ └── utils/
+│ ├── config.py
+│ ├── logger.py
+│ └── utils.py
+├── tests/
+│ └── test_text_preprocessor.py
+├── experiments/
+├── mlruns/
+├── pyproject.toml
+└── README.md
 ```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://gitlab.com/Naleyan/spam_detection/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```bash
+# Clone the repository
+git clone https://gitlab.com/Naleyan/spam_detection.git
+cd spam_detection
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+# Create virtual environment with uv
+uv venv
+source .venv/bin/activate
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+# Install dependencies
+uv sync
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# Verify installation
+pytest tests/test_text_preprocessor.py -v
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Usage 
+Basic Text Preprocessing 
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+from spam_detection.data_processor import DataProcessor
+from spam_detection.text_preprocessor import TextPreprocessor
 
-## License
-For open source projects, say how it is licensed.
+# Load data
+processor = DataProcessor()
+train_df, test_df = processor.load_and_preprocess()
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+# Configure preprocessing
+text_prep = TextPreprocessor(
+    token_pattern=r'\\b\\w{2,}\\b',
+    max_features=5000,
+    lowercase=False,
+    stop_words=None
+)
+
+# Fit and transform
+X_train = text_prep.fit_vectorizer(train_df['message'])
+X_test = text_prep.transform_messages(test_df['message'])
+
+Running Tests
+
+```
+pytest tests/test_text_preprocessor.py -v
+```
+
+### Advanced Models
+
+[To be completed once ModelTrainer and Evaluator are implemented.]
+
+### MLflow Experiment Tracking
+
+[To be completed once MLflow logging is integrated into training and evaluation scripts.]
+
+## Key Findings
+
+[To be completed once experiments are conducted on SMS, email, combined, and cross-domain scenarios.]
+
+Expected analysis axes:
+- Impact of different tokenization patterns on SMS vs email performance.
+- Effect of case normalization (lowercase on/off) on spam signal preservation.
+- Influence of stop word removal on model performance and interpretability.
+- Optimal vocabulary size (max_features) for each domain and for combined training.
+- Transfer learning behaviour when training on SMS and testing on email, and vice versa.
+
+## Model Performance
+
+[To be completed once model evaluation is implemented.]
+
+Examples of metrics to report:
+- Accuracy, precision, recall, F1-score.
+- Confusion matrix elements (TP, TN, FP, FN).
+- Cross-validation statistics (mean and standard deviation across folds).
+- Performance comparison across:
+  - SMS only.
+  - Email only.
+  - Combined dataset.
+  - Cross-domain (SMS→Email, Email→SMS).
+
+## Methodology
+
+### Text Preprocessing Pipeline
+
+Current implemented steps:
+
+1. **Text Cleaning**
+   - Replace digit sequences with a `<NUM>` token.
+   - Normalize whitespace by collapsing multiple spaces into a single space and stripping leading/trailing spaces.
+
+2. **Tokenization**
+   - Configurable regular expression patterns via the `token_pattern` parameter.
+   - Default behaviour controlled through configuration in `utils/config.py`.
+
+3. **Vectorization**
+   - Use `CountVectorizer` to build bag-of-words features.
+   - Key configurable options:
+     - `max_features`: controls vocabulary size.
+     - `lowercase`: enables or disables lowercasing.
+     - `stop_words`: enables or disables stop word removal.
+     - `token_pattern`: controls how tokens are extracted from text.
+
+### Design Decisions
+
+- **No lowercasing by default**: Preserves capitalization patterns, which are often strong spam indicators (e.g. messages written in ALL CAPS).
+- **No stop word removal by default**: Short messages can lose important context if common words are removed; phrases like "you can win" may carry useful spam signals.
+- **Config-driven preprocessing**: All default values and experiment grids are defined in `utils/config.py` to ensure reproducibility and simplify systematic exploration.
+
+### Cross-Domain Strategy
+
+Planned evaluation scenarios include:
+
+- Training and testing on SMS only.
+- Training and testing on email only.
+- Training and testing on a combined SMS+email dataset.
+- Cross-domain:
+  - Train on SMS, test on email.
+  - Train on email, test on SMS.
+
+These scenarios will help quantify how well a model trained on one communication channel generalizes to another.
+
+## Authors
+
+- **[Aleian Nada]**: [To be completed – ModelTrainer, training scripts, MLflow integration.]
+- **[El Bari Sara]**: [To be completed – DataProcessor, training scripts, MLflow integration.]
+- **[Lansalot Eva]**: [To be completed – Evaluator, metrics computation, experiment analysis.]
+- **[Daouairi Houda]**: TextPreprocessor implementation, configuration updates, logging integration, unit tests for text preprocessing.
