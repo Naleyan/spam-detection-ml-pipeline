@@ -33,11 +33,39 @@ LABEL_COL = "label"
 TRAIN_TEST_SPLIT_SIZE: float = 0.2
 RANDOM_STATE: int = 3
 
-# Default vocabulary size
-NB_FEATURES_DEFAULT: int = 5000
+# =============================================================================
+# TEXT PREPROCESSING / EXPERIMENT GRID
+# =============================================================================
 
-# Default token pattern (can override it in experiments)
-DEFAULT_TOKEN_REGEX: str = r"(\S+)"
+# Vocabulary sizes to explore in experiments
+NB_FEATURES_GRID = [1000, 2500, 5000, 10000]
+
+# Candidate tokenization patterns to explore
+TOKEN_REGEX_GRID = {
+    # Very permissive: any non-space chunk
+    "non_space": r"(\S+)",
+
+    # Alphanumeric tokens of length ≥ 2 (typical "word" tokens)
+    "word_min2": r"([A-Za-z0-9]{2,})",
+
+    # Words allowing basic punctuation (good for SMS with !?., etc.)
+    "word_with_punct": r"([A-Za-z0-9_!?.,:;]{2,})",
+
+    # More email-friendly: allows @, ., +, #, /, - for emails, URLs, tags…
+    "email_friendly": r"([A-Za-z0-9_+@./#-]{2,})",
+}
+
+# Scenarios to explore with the pipeline
+SCENARIOS = ["sms_only", "email_only", "sms_to_email", "combined"]
+
+# Lowercase options:
+# We will run the FULL grid with both lowercase=True and lowercase=False
+LOWERCASE_OPTIONS = [True, False]
+
+# Stop-words options:
+# None  -> no stop-word removal
+# "english" -> use scikit-learn's built-in English list
+STOP_WORDS_OPTIONS = [None, "english"]
 
 # =============================================================================
 # MODEL CONFIGURATION
