@@ -174,7 +174,7 @@ These scenarios will help quantify how well a model trained on one communication
 
 ## Authors
 
-- **[Aleian Nada]**: [To be completed – ModelTrainer, training scripts, MLflow integration.]
-- **[El Bari Sara]**: [To be completed – DataProcessor, training scripts, MLflow integration.]
-- **[Lansalot Eva]**: [To be completed – Evaluator, metrics computation, experiment analysis.]
-- **[Daouairi Houda]**: TextPreprocessor implementation, configuration updates, logging integration, unit tests for text preprocessing.
+- **Aleian Nada**: [To be completed – ModelTrainer, training scripts, MLflow integration.]
+- **El Bari Sara**: [To be completed – DataProcessor, training scripts, MLflow integration.]
+- **Lansalot Eva**: [To be completed – Evaluator, metrics computation, experiment analysis.]
+- **Daouairi Houda**: TextPreprocessor implementation, configuration updates, logging integration, unit tests for text preprocessing.
