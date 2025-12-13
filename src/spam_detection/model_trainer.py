@@ -34,16 +34,13 @@ class ModelTrainer:
     def __init__(self):
         """Initialize the model trainer."""
         self.trained_models = {}
-        #self.evaluator = Evaluator()
-        self.best_model = None
-        self.best_model_name = None
-        
+    
     def create_model(self, model_type, **params):
         """
         Create a model instance of the specified type.
         
         Args:
-            model_type: Type of model ('logistic_regression', 'naive_bayes', etc.)
+            model_type: Type of model (only 'logistic_regression' supported)
             **params: Model-specific parameters
             
         Returns:
@@ -58,53 +55,6 @@ class ModelTrainer:
             }
             default_params.update(params)
             return LogisticRegression(**default_params)
-        
-        # 2. Naive Bayes (The Standard for Text)
-        elif model_type == "naive_bayes":
-            default_params = {'alpha': 1.0}
-            default_params.update(params)
-            return MultinomialNB(**default_params)
-            
-        # 3. SVM (Linear Support Vector Machine)
-        elif model_type == "svm":
-            default_params = {
-                'max_iter': 1000,
-                'random_state': RANDOM_STATE
-            }
-            default_params.update(params)
-            return LinearSVC(**default_params)
-
-        # 4. XGBoost
-        elif model_type == "xgboost":
-            try:
-                from xgboost import XGBClassifier
-            except ImportError:
-                raise ImportError("XGBoost not installed. Run: pip install xgboost")
-            
-            default_params = {
-                'n_estimators': 100,
-                'random_state': RANDOM_STATE,
-                'eval_metric': 'logloss',
-                'use_label_encoder': False
-            }
-            default_params.update(params)
-            return XGBClassifier(**default_params)
-
-        # 5. LightGBM
-        elif model_type == "lightgbm":
-            try:
-                from lightgbm import LGBMClassifier
-            except ImportError:
-                raise ImportError("LightGBM not installed. Run: pip install lightgbm")
-                
-            default_params = {
-                'n_estimators': 100,
-                'random_state': RANDOM_STATE,
-                'force_col_wise': True,
-                'verbose': -1
-            }
-            default_params.update(params)
-            return LGBMClassifier(**default_params)
         
         else:
             raise ValueError(f"Unsupported model type: {model_type}")

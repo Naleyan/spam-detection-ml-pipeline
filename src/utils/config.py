@@ -79,11 +79,7 @@ STOP_WORDS_OPTIONS = [None, "english"]
 
 # List of supported model types (matches logic in model_trainer.py)
 MODEL_TYPES = [
-    "logistic_regression",
-    "naive_bayes",
-    "svm",
-    "xgboost",
-    "lightgbm"
+    "logistic_regression"
 ]
 
 # Default max iterations for Logistic Regression

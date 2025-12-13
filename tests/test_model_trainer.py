@@ -43,7 +43,6 @@ class TestModelTrainer:
         Returns (X, y) where X is (10, 5) sparse matrix and y is (10,) array.
         """
         # Create a random sparse matrix (10 samples, 5 features)
-        # simulating CountVectorizer output
         X = sparse.random(10, 5, density=0.5, format='csr')
         # Create binary labels (0 or 1)
         y = np.random.randint(0, 2, size=10)
@@ -56,8 +55,6 @@ class TestModelTrainer:
         """Test that trainer initializes successfully independent of Evaluator."""
         assert isinstance(trainer.trained_models, dict)
         assert len(trainer.trained_models) == 0
-        # Verification cruciale : on ne veut pas d'attribut self.evaluator ici
-        # si l'autre membre de l'équipe n'a pas fini son code.
         assert not hasattr(trainer, 'evaluator'), "ModelTrainer should not depend on Evaluator in __init__"
 
     def test_create_model_logistic_regression(self, trainer):
@@ -67,15 +64,11 @@ class TestModelTrainer:
         # Check default parameter from config/class
         assert model.max_iter == 1000
 
-    def test_create_model_naive_bayes(self, trainer):
-        """Test creation of Naive Bayes (Standard Text Model)."""
-        model = trainer.create_model("naive_bayes")
-        assert isinstance(model, MultinomialNB)
-
     def test_create_model_unsupported_raises_error(self, trainer):
         """Test that requesting an unknown model type raises ValueError."""
         with pytest.raises(ValueError, match="Unsupported model type"):
-            trainer.create_model("random_forest_not_supported")
+            # Trying Naive Bayes should now raise an error as it's removed
+            trainer.create_model("naive_bayes")
 
     # ---------------------------------------------------------------------
     # Training Workflow Tests
@@ -92,7 +85,7 @@ class TestModelTrainer:
         assert "logistic_regression" in trainer.trained_models
         assert trainer.trained_models["logistic_regression"] == model
         
-        # Check model is fitted (sklearn models have trailing underscore attrs after fit)
+        # Check model is fitted
         assert hasattr(model, "classes_") or hasattr(model, "coef_")
 
     @patch("spam_detection.model_trainer.mlflow")
@@ -114,6 +107,21 @@ class TestModelTrainer:
         # Check metric logging (train_accuracy)
         assert mock_mlflow.log_metric.called
         assert "train_accuracy" in mock_mlflow.log_metric.call_args[0]
+
+    def test_train_model_updates_stored_model(self, trainer, dummy_data):
+        """Test that retraining updates the stored model with new parameters."""
+        X, y = dummy_data
+        
+        # Train first time with default C (usually 1.0)
+        model1 = trainer.train_model(X, y, model_type="logistic_regression", C=1.0)
+        assert trainer.trained_models["logistic_regression"].C == 1.0
+        
+        # Train second time (overwrite) with different C
+        model2 = trainer.train_model(X, y, model_type="logistic_regression", C=0.5)
+        
+        assert trainer.trained_models["logistic_regression"] == model2
+        assert trainer.trained_models["logistic_regression"].C == 0.5
+        assert model1 is not model2
 
     # ---------------------------------------------------------------------
     # Prediction Tests
