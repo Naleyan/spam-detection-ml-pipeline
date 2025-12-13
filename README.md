@@ -196,7 +196,7 @@ These scenarios will help quantify how well a model trained on one communication
 
 ## Authors
 
-- **Aleian Nada**: [To be completed – ModelTrainer, training scripts, MLflow integration.]
+- **Aleian Nada**: [To be completed – Evaluator, metrics computation, experiment analysis.]
 - **El Bari Sara**: [To be completed – DataProcessor, training scripts, MLflow integration.]
 - **Lansalot Eva**: ModelTrainer implementation, unit tests (test_model_trainer.py), support for simple classifiers, MLflow integration.
 - **Daouairi Houda**: TextPreprocessor implementation, configuration updates, logging integration, unit tests for text preprocessing.
