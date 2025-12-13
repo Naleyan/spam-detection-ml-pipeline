@@ -45,6 +45,7 @@ spam_detection/
 │ └── utils.py
 ├── tests/
 │ └── test_text_preprocessor.py
+│ └── test_model_trainer.py
 ├── experiments/
 ├── mlruns/
 ├── pyproject.toml
@@ -76,6 +77,10 @@ Basic Text Preprocessing
 from spam_detection.data_processor import DataProcessor
 from spam_detection.text_preprocessor import TextPreprocessor
 
+Model Training
+
+from spam_detection.model_trainer import ModelTrainer
+
 # Load data
 processor = DataProcessor()
 train_df, test_df = processor.load_and_preprocess()
@@ -100,11 +105,21 @@ pytest tests/test_text_preprocessor.py -v
 
 ### Advanced Models
 
-[To be completed once ModelTrainer and Evaluator are implemented.]
+The pipeline supports a tiered approach to model selection, ranging from interpretable baselines to high-performance ensemble methods. All models are configurable via utils/config.py:
+1. **Baseline Models (Lightweight)**
+    - Logistic Regression (logistic_regression): Selected as the primary baseline for its simplicity, interpretability, and ability to output probabilities. Configured with max_iter=1000 to ensure convergence on sparse text data.
 
 ### MLflow Experiment Tracking
 
-[To be completed once MLflow logging is integrated into training and evaluation scripts.]
+The pipeline features deep integration with MLflow to ensure reproducibility and traceability of all experiments. The tracking is split across components:
+
+1. **Parameter Logging (ModelTrainer):**
+
+    - Model Hyperparameters: Automatically logs all parameters of the instantiated model (e.g., C, solver, alpha, n_estimators).
+
+    - Data Metadata: Logs input dimensions n_features (vocabulary size) and n_samples to track the impact of preprocessing choices.
+
+    - Configuration: Logs pipeline settings like token_pattern, max_features, and stop_words settings.
 
 ## Key Findings
 
@@ -159,6 +174,13 @@ Current implemented steps:
 - **No stop word removal by default**: Short messages can lose important context if common words are removed; phrases like "you can win" may carry useful spam signals.
 - **Config-driven preprocessing**: All default values and experiment grids are defined in `utils/config.py` to ensure reproducibility and simplify systematic exploration.
 
+### Model Training Strategy
+- Lightweight Classifiers: Priority is given to lightweight models (Logistic Regressions) as they are fast, cheap, and run locally, making them ideal for initial spam filtering layers.
+- MLflow Integration: The ModelTrainer automatically detects active MLflow runs and logs:
+  - Model hyperparameters (e.g., C, alpha, n_estimators).
+  - Input data metadata (vocabulary size, number of samples)
+  - Training metrics (Accuracy)
+
 ### Cross-Domain Strategy
 
 Planned evaluation scenarios include:
@@ -176,5 +198,5 @@ These scenarios will help quantify how well a model trained on one communication
 
 - **Aleian Nada**: [To be completed – ModelTrainer, training scripts, MLflow integration.]
 - **El Bari Sara**: [To be completed – DataProcessor, training scripts, MLflow integration.]
-- **Lansalot Eva**: [To be completed – Evaluator, metrics computation, experiment analysis.]
+- **Lansalot Eva**: ModelTrainer implementation, unit tests (test_model_trainer.py), support for simple classifiers, MLflow integration.
 - **Daouairi Houda**: TextPreprocessor implementation, configuration updates, logging integration, unit tests for text preprocessing.
