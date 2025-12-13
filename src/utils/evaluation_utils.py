@@ -38,7 +38,7 @@ def evaluate_model_detailed(model, X, y, model_name="Model"):
         y_prob = None
     
     # 2. Calculate standard metrics via Evaluator
-    from spam_detection.evaluator import Evaluator
+    from pipeline.evaluator import Evaluator
     evaluator = Evaluator()
     metrics = evaluator.calculate_metrics(y, y_pred)
     

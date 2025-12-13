@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from sklearn.linear_model import LogisticRegression
 
-from src.spam_detection.evaluator import Evaluator
+from src.pipeline.evaluator import Evaluator
 
 class TestEvaluator:
     """Test suite for Evaluator technical validation."""
