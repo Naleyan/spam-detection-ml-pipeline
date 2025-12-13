@@ -84,3 +84,17 @@ MODEL_TYPES = [
 
 # Default max iterations for Logistic Regression
 NB_ITERATIONS_DEFAULT: int = 1000
+
+# =============================================================================
+# EVALUATION & CROSS-VALIDATION
+# =============================================================================
+
+# Nombre de plis pour la StratifiedKFold cross-validation
+N_SPLITS: int = 5 
+
+# =============================================================================
+# MLFLOW CONFIGURATION
+# =============================================================================
+
+MLFLOW_EXPERIMENT_NAME = "spam_detection_project"
+MLFLOW_TRACKING_URI = "mlruns"
