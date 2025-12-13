@@ -23,6 +23,8 @@ dependencies = [
     "matplotlib>=3.8",
     "nltk>=3.9",
     "pyproject-toml>=0.1.0",
+    "xgboost>=3.1.2",
+    "lightgbm>=4.6.0",
 ]
 
 [dependency-groups]

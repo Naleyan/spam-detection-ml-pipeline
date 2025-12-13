@@ -77,5 +77,10 @@ STOP_WORDS_OPTIONS = [None, "english"]
 # MODEL CONFIGURATION
 # =============================================================================
 
+# List of supported model types (matches logic in model_trainer.py)
+MODEL_TYPES = [
+    "logistic_regression"
+]
+
 # Default max iterations for Logistic Regression
 NB_ITERATIONS_DEFAULT: int = 1000
