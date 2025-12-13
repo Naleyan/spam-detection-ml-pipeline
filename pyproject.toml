@@ -25,6 +25,8 @@ dependencies = [
     "pyproject-toml>=0.1.0",
     "xgboost>=3.1.2",
     "lightgbm>=4.6.0",
+    "cryptography>=46.0.3",
+    "coverage>=7.13.0",
 ]
 
 [dependency-groups]
@@ -34,4 +36,6 @@ dev = [
     "isort>=5.13",
     "ipykernel>=6.29.5",
     "jupyter>=1.1.1",
+    "coverage>=7.13.0",
+    "cryptography>=46.0.3",
 ]

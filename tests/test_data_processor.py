@@ -12,7 +12,7 @@ These tests check that:
 import pandas as pd
 import pytest
 
-from spam_detection.data_processor import DataProcessor
+from pipeline.data_processor import DataProcessor
 from utils import config as config_module
 
 
@@ -35,7 +35,7 @@ class TestDataProcessor:
         """
         # 1) Patch DATA_PATH inside spam_detection.data_processor
         monkeypatch.setattr(
-            "spam_detection.data_processor.DATA_PATH",
+            "pipeline.data_processor.DATA_PATH",        # <--- On pointe vers 'pipeline'
             tmp_path,
             raising=False,
         )

@@ -68,7 +68,7 @@ def run_pipeline(args):
 
         # Initialize components
         processor = DataProcessor()
-        engineer = FeatureEngineer()
+        engineer = TextPreprocessor()
         trainer = ModelTrainer()
 
         # Step 1: Data Loading and Preprocessing
