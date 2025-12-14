@@ -1,26 +1,13 @@
 """
-Model training module for Air Quality ML Pipeline.
+Model training module for Spam Detection Pipeline.
 
 This module handles model training, comparison and evaluation.
-Students need to complete the TODO sections.
 """
 
-import pandas as pd
-import numpy as np
-import joblib
-from sklearn.linear_model import LinearRegression, Ridge, Lasso
 from sklearn.linear_model import LogisticRegression
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.svm import LinearSVC
-
-# TODO Import additional models (Workshop 3)
-from xgboost import XGBRegressor
-from lightgbm import LGBMRegressor
-# TODO Import MLflow (Workshop 4)
 import mlflow
 
-from utils.config import MODEL_TYPES, RANDOM_STATE
-#from .evaluator import Evaluator
+from utils.config import RANDOM_STATE
 from utils.logger import get_logger
 
 class ModelTrainer:
@@ -46,7 +33,7 @@ class ModelTrainer:
         Returns:
             Initialized classifier instance
         """
-        # 1. Logistic Regression (The Baseline from Slides)
+        # 1. Logistic Regression 
         if model_type == "logistic_regression":
             default_params = {
                 'solver': 'lbfgs',
