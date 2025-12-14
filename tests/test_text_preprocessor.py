@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import issparse
 
-from spam_detection.text_preprocessor import TextPreprocessor
+from pipeline.text_preprocessor import TextPreprocessor
 
 
 class TestTextPreprocessor:

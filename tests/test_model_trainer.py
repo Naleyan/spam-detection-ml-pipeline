@@ -19,8 +19,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
 
 # On importe votre classe ModelTrainer
-from spam_detection.model_trainer import ModelTrainer
-
+from pipeline.model_trainer import ModelTrainer
 
 class TestModelTrainer:
     """Test suite for ModelTrainer technical validation."""
@@ -73,7 +72,7 @@ class TestModelTrainer:
     # ---------------------------------------------------------------------
     # Training Workflow Tests
     # ---------------------------------------------------------------------
-    @patch("spam_detection.model_trainer.mlflow")
+    @patch("pipeline.model_trainer.mlflow")
     def test_train_model_success(self, mock_mlflow, trainer, dummy_data):
         """Test successful training of a model."""
         X, y = dummy_data
@@ -88,7 +87,7 @@ class TestModelTrainer:
         # Check model is fitted
         assert hasattr(model, "classes_") or hasattr(model, "coef_")
 
-    @patch("spam_detection.model_trainer.mlflow")
+    @patch("pipeline.model_trainer.mlflow")
     def test_train_model_mlflow_logging(self, mock_mlflow, trainer, dummy_data):
         """Test that MLflow parameters and metrics are logged."""
         X, y = dummy_data

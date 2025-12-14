@@ -98,3 +98,33 @@ N_SPLITS: int = 5
 
 MLFLOW_EXPERIMENT_NAME = "spam_detection_project"
 MLFLOW_TRACKING_URI = "mlruns"
+
+
+# Grilles d'hyperparamètres pour l'optimisation (Spam Detection)
+DEFAULT_PARAM_GRIDS = {
+    'logistic_regression': {
+        'C': [0.1, 1.0, 10.0],
+        'solver': ['liblinear', 'lbfgs'],
+        'max_iter': [1000]
+    },
+    'naive_bayes': {
+        'alpha': [0.1, 0.5, 1.0, 2.0]
+    },
+    'random_forest': {
+        'n_estimators': [50, 100, 200],
+        'max_depth': [10, 20, None],
+        'min_samples_split': [2, 5]
+    },
+    'svm': {
+        'C': [0.1, 1.0, 10.0],
+        'kernel': ['linear', 'rbf']
+    },
+    'decision_tree': {
+        'max_depth': [10, 20, 50, None],
+        'min_samples_split': [2, 5, 10]
+    },
+    'gradient_boosting': {
+        'n_estimators': [50, 100],
+        'learning_rate': [0.01, 0.1, 0.2]
+    }
+}
