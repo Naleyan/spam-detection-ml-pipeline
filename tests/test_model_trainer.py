@@ -10,7 +10,7 @@ These tests validate:
 
 import pytest
 import numpy as np
-from scipy import sparse
+# from scipy import sparse  <-- SUPPRIMÉ (plus nécessaire)
 from unittest.mock import MagicMock, patch
 import sys
 
@@ -35,17 +35,8 @@ class TestModelTrainer:
         """
         return ModelTrainer()
 
-    @pytest.fixture
-    def dummy_data(self):
-        """
-        Fixture to provide dummy sparse training data.
-        Returns (X, y) where X is (10, 5) sparse matrix and y is (10,) array.
-        """
-        # Create a random sparse matrix (10 samples, 5 features)
-        X = sparse.random(10, 5, density=0.5, format='csr')
-        # Create binary labels (0 or 1)
-        y = np.random.randint(0, 2, size=10)
-        return X, y
+    # LA FIXTURE dummy_data EST SUPPRIMÉE
+    # On utilisera sample_X_y définie dans conftest.py à la place
 
     # ---------------------------------------------------------------------
     # Initialization & Model Creation Tests
@@ -73,9 +64,10 @@ class TestModelTrainer:
     # Training Workflow Tests
     # ---------------------------------------------------------------------
     @patch("pipeline.model_trainer.mlflow")
-    def test_train_model_success(self, mock_mlflow, trainer, dummy_data):
+    def test_train_model_success(self, mock_mlflow, trainer, sample_X_y):
         """Test successful training of a model."""
-        X, y = dummy_data
+        # On utilise sample_X_y provenant de conftest.py
+        X, y = sample_X_y
         
         # Train model
         model = trainer.train_model(X, y, model_type="logistic_regression")
@@ -88,9 +80,9 @@ class TestModelTrainer:
         assert hasattr(model, "classes_") or hasattr(model, "coef_")
 
     @patch("pipeline.model_trainer.mlflow")
-    def test_train_model_mlflow_logging(self, mock_mlflow, trainer, dummy_data):
+    def test_train_model_mlflow_logging(self, mock_mlflow, trainer, sample_X_y):
         """Test that MLflow parameters and metrics are logged."""
-        X, y = dummy_data
+        X, y = sample_X_y
         
         # Simulate active run
         mock_mlflow.active_run.return_value = True
@@ -101,15 +93,17 @@ class TestModelTrainer:
         assert mock_mlflow.log_params.called
         call_args = mock_mlflow.log_params.call_args[0][0]
         assert call_args['model_type'] == "logistic_regression"
-        assert call_args['n_features'] == 5
+        
+        # ATTENTION : sample_X_y génère 10 features (voir conftest.py), donc on teste 10 ici
+        assert call_args['n_features'] == 10  
         
         # Check metric logging (train_accuracy)
         assert mock_mlflow.log_metric.called
         assert "train_accuracy" in mock_mlflow.log_metric.call_args[0]
 
-    def test_train_model_updates_stored_model(self, trainer, dummy_data):
+    def test_train_model_updates_stored_model(self, trainer, sample_X_y):
         """Test that retraining updates the stored model with new parameters."""
-        X, y = dummy_data
+        X, y = sample_X_y
         
         # Train first time with default C (usually 1.0)
         model1 = trainer.train_model(X, y, model_type="logistic_regression", C=1.0)
@@ -125,9 +119,9 @@ class TestModelTrainer:
     # ---------------------------------------------------------------------
     # Prediction Tests
     # ---------------------------------------------------------------------
-    def test_predict_success(self, trainer, dummy_data):
+    def test_predict_success(self, trainer, sample_X_y):
         """Test generating predictions."""
-        X, y = dummy_data
+        X, y = sample_X_y
         
         # Train first
         model = trainer.train_model(X, y, model_type="logistic_regression")

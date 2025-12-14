@@ -72,14 +72,19 @@ pytest tests/test_text_preprocessor.py -v
 ```
 
 ## Usage 
-Basic Text Preprocessing 
+**Basic Text Preprocessing**
 
 from spam_detection.data_processor import DataProcessor
 from spam_detection.text_preprocessor import TextPreprocessor
 
-Model Training
+**Model Training**
 
 from spam_detection.model_trainer import ModelTrainer
+
+**Evaluator**
+
+from spam_detection.evaluator import Evaluator
+from sklearn.linear_model import LogisticRegression
 
 # Load data
 processor = DataProcessor()
@@ -105,9 +110,9 @@ pytest tests/test_text_preprocessor.py -v
 
 ### Advanced Models
 
-The pipeline supports a tiered approach to model selection, ranging from interpretable baselines to high-performance ensemble methods. All models are configurable via utils/config.py:
+The pipeline supports a tiered approach to model selection, ranging from interpretable baselines to high-performance ensemble methods. All models are configurable via `utils/config.py`:
 1. **Baseline Models (Lightweight)**
-    - Logistic Regression (logistic_regression): Selected as the primary baseline for its simplicity, interpretability, and ability to output probabilities. Configured with max_iter=1000 to ensure convergence on sparse text data.
+    - Logistic Regression (`logistic_regression`): Selected as the primary baseline for its simplicity, interpretability, and ability to output probabilities. Configured with `max_iter=1000` to ensure convergence on sparse text data.
 
 ### MLflow Experiment Tracking
 
@@ -117,9 +122,16 @@ The pipeline features deep integration with MLflow to ensure reproducibility and
 
     - Model Hyperparameters: Automatically logs all parameters of the instantiated model (e.g., C, solver, alpha, n_estimators).
 
-    - Data Metadata: Logs input dimensions n_features (vocabulary size) and n_samples to track the impact of preprocessing choices.
+    - Data Metadata: Logs input dimensions `n_features` (vocabulary size) and `n_samples` to track the impact of preprocessing choices.
 
-    - Configuration: Logs pipeline settings like token_pattern, max_features, and stop_words settings.
+    - Configuration: Logs pipeline settings like `token_pattern`, `max_features`, and `stop_words` settings.
+
+2. **Evaluation Metrics (Evaluator):**
+    - Logs aggredated cross-validation results (mean and standard deviation) for F1-score, Precision, Recall and Accuracy.
+
+![MLflow dashboard showing runs withs different parameters and resulting metrics](/images/1.jpg)
+
+
 
 ## Key Findings
 
@@ -134,17 +146,37 @@ Expected analysis axes:
 
 ## Model Performance
 
-[To be completed once model evaluation is implemented.]
+The following results were obtained using Stratified Cross-Validation on the SMS Spam dataset. We compared a baseline configuration against an optimized configuration to demonstrate the pipeline's capabilities.
 
-Examples of metrics to report:
-- Accuracy, precision, recall, F1-score.
-- Confusion matrix elements (TP, TN, FP, FN).
-- Cross-validation statistics (mean and standard deviation across folds).
-- Performance comparison across:
-  - SMS only.
-  - Email only.
-  - Combined dataset.
-  - Cross-domain (SMS→Email, Email→SMS).
+![MLflow "Compare Runs"](/images/2.jpg)
+
+
+**Comparative Analysis**
+
+We observed a clear performance improvement when increasing the vocabulary size and applying hyperparameter optimization.
+
+![MLflow "Compare Runs"](/images/5.jpg)
+
+**Detailed Metrics**
+
+The table below summarizes the performance metrics logged via MLflow for the best performing model (optimized Logistic Regression):
+
+| Metrics | Value (Mean) | Std Dev | Interpretation |
+|-----|-----|-----|-----|
+|Accuracy | 97.7% | 0.006 | High overall correctness |
+|Precision | 96.1% | 0.021 | Very few false positives (legitimate SMS marked as spam)|
+| Recall | 85.5% | 0.032 | 85% of actual spam maessages were correctly caught |
+| F1-Score | 90.5% | 0.026 | String balance between precision and recall |
+
+**Key insight:**
+
+The high precision (96.1%) indicates the model is "safe" — it rarely blocks legitimate messages. The lower recall (85.5%) suggests that while it is safe, about 15% of spam messages still reach the inbox, which is a typical trade-off in initial spam filtering layers.
+
+**Hyperparameter Impact:**
+
+Using MLflow's Parallel Coordinates plot, we can visualize the relationship between the vocabulary size (`max_features`), the regularization parameter (`C`), and the resulting F1-Score.
+
+![MLflow "Compare Runs"](/images/4.jpg)
 
 ## Methodology
 
@@ -181,6 +213,17 @@ Current implemented steps:
   - Input data metadata (vocabulary size, number of samples)
   - Training metrics (Accuracy)
 
+### Evaluation Strategy
+The evaluation logic is encapsulated in the `Evaluator` class, designed specifically to handle the class imbalance inherent in spam datasets:
+1. **Stratified Cross-Validation:**
+    - Uses `StratifiedKFold` instead of random splitting. This ensures that the ratio of spam-to-ham messages is preserved in every fold, preventing validation sets with zero spam samples.
+
+2. **Metrics Selection:**
+    - **F1-Score:** Used as the primary metric for hyperparameter optimization (`GridSearchCV`) to balance Precision and Recall.
+    - **Precision & Recall:** Calculated independently to monitor the trade-off between missing spam (Recall) and flagging legitimate emails (Precision).
+
+3. **Stability Tracking:**
+    - The pipeline calculates and logs the standard deviation (`_std`) of metrics across folds to identify unstable models that perform inconsistently on different data subsets.
 ### Cross-Domain Strategy
 
 Planned evaluation scenarios include:
@@ -196,7 +239,7 @@ These scenarios will help quantify how well a model trained on one communication
 
 ## Authors
 
-- **Aleian Nada**: [To be completed – Evaluator, metrics computation, experiment analysis.]
+- **Aleian Nada**: Implemented the Evaluator class, defining classification metrics, Stratified Cross-Validation logic, and F1-score optimization strategies. Validated via test_evaluator.py
 - **El Bari Sara**: [To be completed – DataProcessor, training scripts, MLflow integration.]
 - **Lansalot Eva**: ModelTrainer implementation, unit tests (test_model_trainer.py), support for simple classifiers, MLflow integration.
 - **Daouairi Houda**: TextPreprocessor implementation, configuration updates, logging integration, unit tests for text preprocessing.
