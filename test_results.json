@@ -1,7 +1,7 @@
 {
   "execution_metadata": {
-    "timestamp": "2025-12-14T01:03:23.423832",
-    "execution_time_seconds": 15.12,
+    "timestamp": "2025-12-14T01:20:00.462342",
+    "execution_time_seconds": 12.64,
     "runner_version": "Spam Detection Test Runner v2.0",
     "environment": {
       "python_version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
@@ -10,19 +10,37 @@
     }
   },
   "test_summary": {
-    "total_tests": 1,
-    "passed_tests": 1,
+    "total_tests": 4,
+    "passed_tests": 4,
     "failed_tests": 0,
     "success_rate": 100.0,
     "test_modules": [
-      "evaluator"
+      "data_processor",
+      "evaluator",
+      "model_trainer",
+      "text_preprocessor"
     ]
   },
   "detailed_results": {
-    "evaluator": true
+    "data_processor": true,
+    "evaluator": true,
+    "model_trainer": true,
+    "text_preprocessor": true
   },
   "module_breakdown": {
+    "data_processor": {
+      "passed": true,
+      "status": "PASS"
+    },
     "evaluator": {
+      "passed": true,
+      "status": "PASS"
+    },
+    "model_trainer": {
+      "passed": true,
+      "status": "PASS"
+    },
+    "text_preprocessor": {
       "passed": true,
       "status": "PASS"
     }
