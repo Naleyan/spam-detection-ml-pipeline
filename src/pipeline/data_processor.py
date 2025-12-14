@@ -233,34 +233,60 @@ class DataProcessor:
     # Pipeline
     # ------------------------------------------------------------------
     def preprocess_data(self, scenario="sms_only", balance=False):
-        """Main preprocessing pipeline."""
+        """
+        Apply preprocessing pipeline based on chosen scenario.
+        """
+        
         logger = get_logger()
         logger.substep("Starting preprocessing pipeline")
+        
+        valid = {"sms_only", "email_only", "sms_to_email", "combined"}
+        if scenario not in valid:
+            raise ValueError(
+                f"Unknown scenario: {scenario}. Expected: "
+                "sms_only, email_only, sms_to_email, combined."
+            )
 
-        mlflow.log_param("scenario", scenario)
-        mlflow.log_param("balance", balance)
+        # MLflow setup
+        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+        mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
 
-        if scenario == "sms_only":
-            X_train, X_test, y_train, y_test = self.train_eval_sms()
-        elif scenario == "email_only":
-            X_train, X_test, y_train, y_test = self.train_eval_email()
-        elif scenario == "sms_to_email":
-            X_train, X_test, y_train, y_test = self.train_sms_eval_email()
-        elif scenario == "combined":
-            X_train, X_test, y_train, y_test = self.train_eval_combined()
-        else:
-            raise ValueError(f"Unknown scenario: {scenario}")
+        # Start a new run for each call to avoid param collisions in tests
+        # If no parent run exists, MLflow will create a normal run.
+        with mlflow.start_run(nested=True, run_name=f"preprocess_{scenario}"):
+            mlflow.log_param("scenario", scenario)
+            mlflow.log_param("balance", bool(balance))
 
-        if balance:
-            X_train, y_train = self.balance_training_data(X_train, y_train)
+            if self.sms_data is None or self.email_data is None:
+                self.load_data()
 
-        mlflow.log_metric("train_size", len(X_train))
-        mlflow.log_metric("test_size", len(X_test))
+            with logger.indent():
+                logger.info(f"Scenario: {scenario}")
+                logger.info(f"Balance: {balance}")
+
+            if scenario == "sms_only":
+                train_messages, test_messages, train_labels, test_labels = self.train_eval_sms()
+            elif scenario == "email_only":
+                train_messages, test_messages, train_labels, test_labels = self.train_eval_email()
+            elif scenario == "sms_to_email":
+                train_messages, test_messages, train_labels, test_labels = self.train_sms_eval_email()
+            elif scenario == "combined":
+                train_messages, test_messages, train_labels, test_labels = self.train_eval_combined()
+
+            if balance:
+                train_messages, train_labels = self.balance_training_data(train_messages, train_labels)
+
+            mlflow.log_metric("train_size", int(len(train_messages)))
+            mlflow.log_metric("test_size", int(len(test_messages)))
 
         logger.success("Preprocessing pipeline completed")
-        return X_train, X_test, y_train, y_test
+        return train_messages, test_messages, train_labels, test_labels
 
     def load_and_preprocess(self, scenario="sms_only", **kwargs):
         """Convenience wrapper."""
         self.load_data()
         return self.preprocess_data(scenario=scenario, **kwargs)
+    
+    
+    
+    
