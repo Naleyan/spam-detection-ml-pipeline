@@ -135,14 +135,48 @@ The pipeline features deep integration with MLflow to ensure reproducibility and
 
 ## Key Findings
 
-[To be completed once experiments are conducted on SMS, email, combined, and cross-domain scenarios.]
+We ran a full experiment grid search across multiple **preprocessing settings** and **data scenarios**, tracked with **MLflow**, using **Logistic Regression + Bag-of-Words (CountVectorizer)** for spam detection.
 
-Expected analysis axes:
-- Impact of different tokenization patterns on SMS vs email performance.
-- Effect of case normalization (lowercase on/off) on spam signal preservation.
-- Influence of stop word removal on model performance and interpretability.
-- Optimal vocabulary size (max_features) for each domain and for combined training.
-- Transfer learning behaviour when training on SMS and testing on email, and vice versa.
+---
+
+### Best Overall Configuration (Selected by CV F1)
+
+The best-performing setup (highest **cross-validation F1**) was:
+
+- **Scenario:** `email_only`
+- **Vocabulary size (`max_features`):** `10000`
+- **Tokenization pattern:** `email_friendly`
+- **Lowercasing:** `True`
+- **Stop words removal:** `None`
+
+**Interpretation**
+- Performance is best when training/evaluating on **email data only** (`email_only`).
+- A larger vocabulary (10k) improves results because email text is richer and more diverse.
+- The `email_friendly` regex captures useful tokens like **URLs, domains, and email-like patterns** (`@`, `.`, `-`, `/`, `+`…).
+- Lowercasing improves consistency and reduces vocabulary fragmentation.
+- Stopword removal was not beneficial here; keeping all words preserved useful signal.
+
+---
+
+### Best Scores (Email-Only)
+
+With the best configuration above:
+
+- **Best CV F1:** `0.9723`
+- **Best Test F1:** `0.9680`
+- **Best Test Accuracy:** `0.9811`
+
+These results are strong and consistent, showing good generalization (CV and test scores are close).
+
+---
+
+### 🔧 Hyperparameter Optimization Result (`--optimize`)
+
+When enabling Logistic Regression optimization (GridSearchCV), the best parameters were:
+
+```json
+{"C": 1.0, "solver": "lbfgs", "max_iter": 1000}
+```
 
 ## Model Performance
 
@@ -240,6 +274,6 @@ These scenarios will help quantify how well a model trained on one communication
 ## Authors
 
 - **Aleian Nada**: Implemented the Evaluator class, defining classification metrics, Stratified Cross-Validation logic, and F1-score optimization strategies. Validated via test_evaluator.py
-- **El Bari Sara**: [To be completed – DataProcessor, training scripts, MLflow integration.]
+- **El Bari Sara**: DataProcessor, Config file, MLflow integration, Unit tests, run_pipeline
 - **Lansalot Eva**: ModelTrainer implementation, unit tests (test_model_trainer.py), support for simple classifiers, MLflow integration.
 - **Daouairi Houda**: TextPreprocessor implementation, configuration updates, logging integration, unit tests for text preprocessing.
