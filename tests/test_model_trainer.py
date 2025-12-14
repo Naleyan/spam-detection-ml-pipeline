@@ -52,7 +52,7 @@ class TestModelTrainer:
         model = trainer.create_model("logistic_regression")
         assert isinstance(model, LogisticRegression)
         # Check default parameter from config/class
-        assert model.max_iter == 1000
+        assert model.max_iter == 3000
 
     def test_create_model_unsupported_raises_error(self, trainer):
         """Test that requesting an unknown model type raises ValueError."""
