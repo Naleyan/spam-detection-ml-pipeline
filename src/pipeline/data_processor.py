@@ -47,7 +47,7 @@ class DataProcessor:
         logger = get_logger()
         logger.substep("Loading SMS + Email datasets")
 
-        # MLflow setup (same spirit as Air Quality pipeline)
+        # MLflow setup 
         mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
         mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
 
