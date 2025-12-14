@@ -36,9 +36,9 @@ class ModelTrainer:
         # 1. Logistic Regression 
         if model_type == "logistic_regression":
             default_params = {
-                'solver': 'lbfgs',
-                'max_iter': 1000,
-                'random_state': RANDOM_STATE
+                "solver": "saga",
+                "max_iter": 3000,
+                "random_state": RANDOM_STATE,
             }
             default_params.update(params)
             return LogisticRegression(**default_params)
