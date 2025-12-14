@@ -17,8 +17,6 @@ from utils.config import (
     LABEL_COL,
     TRAIN_TEST_SPLIT_SIZE,
     RANDOM_STATE,
-    MLFLOW_EXPERIMENT_NAME,
-    MLFLOW_TRACKING_URI,
 )
 
 from utils.logger import get_logger
@@ -47,10 +45,6 @@ class DataProcessor:
         logger = get_logger()
         logger.substep("Loading SMS + Email datasets")
 
-        # MLflow setup 
-        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
-        mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
-
         # Prevent reloading unnecessarily
         if self.sms_data is not None and self.email_data is not None:
             logger.info("Data already loaded (cached).")
@@ -76,9 +70,10 @@ class DataProcessor:
             logger.dataframe_info(self.sms_data, "SMS data")
             logger.dataframe_info(self.email_data, "Email data")
 
-        # MLflow logging (dataset stats)
-        mlflow.log_metric("sms_rows", self.sms_data.shape[0])
-        mlflow.log_metric("email_rows", self.email_data.shape[0])
+        # MLflow logging (only if a run is active)
+        if mlflow.active_run() is not None:
+            mlflow.log_metric("sms_rows", int(self.sms_data.shape[0]))
+            mlflow.log_metric("email_rows", int(self.email_data.shape[0]))
 
         logger.success("Data loading completed")
         return self.sms_data.copy(), self.email_data.copy()
@@ -200,19 +195,22 @@ class DataProcessor:
         logger = get_logger()
         logger.substep("Balancing training data")
 
-        data = pd.concat([X_train.reset_index(drop=True),
-                          y_train.reset_index(drop=True)], axis=1)
+        data = pd.concat(
+            [X_train.reset_index(drop=True), y_train.reset_index(drop=True)],
+            axis=1,
+        )
 
         counts = y_train.value_counts()
         with logger.indent():
             logger.info(f"Before balancing: {counts.to_dict()}")
 
+        # Already balanced
         if counts.max() == counts.min():
             logger.success("Already balanced")
             return X_train, y_train
 
         minority = counts.idxmin()
-        diff = counts.max() - counts.min()
+        diff = int(counts.max() - counts.min())
 
         extra = data[data[LABEL_COL] == minority].sample(
             n=diff, replace=True, random_state=RANDOM_STATE
@@ -224,7 +222,9 @@ class DataProcessor:
         with logger.indent():
             logger.info(f"After balancing: {y_balanced.value_counts().to_dict()}")
 
-        mlflow.log_metric("oversampled_samples", diff)
+        # MLflow logging (only if a run is active)
+        if mlflow.active_run() is not None:
+            mlflow.log_metric("oversampled_samples", int(diff))
 
         logger.success("Balancing completed")
         return balanced[MESSAGE_COL], y_balanced
@@ -236,10 +236,9 @@ class DataProcessor:
         """
         Apply preprocessing pipeline based on chosen scenario.
         """
-        
         logger = get_logger()
         logger.substep("Starting preprocessing pipeline")
-        
+
         valid = {"sms_only", "email_only", "sms_to_email", "combined"}
         if scenario not in valid:
             raise ValueError(
@@ -247,37 +246,34 @@ class DataProcessor:
                 "sms_only, email_only, sms_to_email, combined."
             )
 
-        # MLflow setup
-        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
-        mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
+        if self.sms_data is None or self.email_data is None:
+            self.load_data()
 
-        # Start a new run for each call to avoid param collisions in tests
-        # If no parent run exists, MLflow will create a normal run.
-        with mlflow.start_run(nested=True, run_name=f"preprocess_{scenario}"):
-            mlflow.log_param("scenario", scenario)
-            mlflow.log_param("balance", bool(balance))
+        with logger.indent():
+            logger.info(f"Scenario: {scenario}")
+            logger.info(f"Balance: {balance}")
 
-            if self.sms_data is None or self.email_data is None:
-                self.load_data()
+        # Choose scenario split
+        if scenario == "sms_only":
+            train_messages, test_messages, train_labels, test_labels = self.train_eval_sms()
+        elif scenario == "email_only":
+            train_messages, test_messages, train_labels, test_labels = self.train_eval_email()
+        elif scenario == "sms_to_email":
+            train_messages, test_messages, train_labels, test_labels = self.train_sms_eval_email()
+        else:  # "combined"
+            train_messages, test_messages, train_labels, test_labels = self.train_eval_combined()
 
-            with logger.indent():
-                logger.info(f"Scenario: {scenario}")
-                logger.info(f"Balance: {balance}")
+        # Optional balancing
+        if balance:
+            train_messages, train_labels = self.balance_training_data(train_messages, train_labels)
 
-            if scenario == "sms_only":
-                train_messages, test_messages, train_labels, test_labels = self.train_eval_sms()
-            elif scenario == "email_only":
-                train_messages, test_messages, train_labels, test_labels = self.train_eval_email()
-            elif scenario == "sms_to_email":
-                train_messages, test_messages, train_labels, test_labels = self.train_sms_eval_email()
-            elif scenario == "combined":
-                train_messages, test_messages, train_labels, test_labels = self.train_eval_combined()
-
-            if balance:
-                train_messages, train_labels = self.balance_training_data(train_messages, train_labels)
-
-            mlflow.log_metric("train_size", int(len(train_messages)))
-            mlflow.log_metric("test_size", int(len(test_messages)))
+        # MLflow logging:
+        if mlflow.active_run() is not None:
+            with mlflow.start_run(nested=True, run_name=f"preprocess_{scenario}"):
+                mlflow.log_param("scenario", scenario)
+                mlflow.log_param("balance", bool(balance))
+                mlflow.log_metric("train_size", int(len(train_messages)))
+                mlflow.log_metric("test_size", int(len(test_messages)))
 
         logger.success("Preprocessing pipeline completed")
         return train_messages, test_messages, train_labels, test_labels
@@ -286,7 +282,3 @@ class DataProcessor:
         """Convenience wrapper."""
         self.load_data()
         return self.preprocess_data(scenario=scenario, **kwargs)
-    
-    
-    
-    
