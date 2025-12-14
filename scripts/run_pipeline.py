@@ -8,20 +8,23 @@ import argparse
 import sys
 import time
 from pathlib import Path
-import numpy as np
-import pandas as pd
-import os
 
 # Add src folder to path
 sys.path.insert(0, str(Path(__file__).parent.parent / 'src'))
 
 # Import pipeline components
 from pipeline import DataProcessor, TextPreprocessor, ModelTrainer, Evaluator
-from utils.config import MODEL_TYPES, DEFAULT_PARAM_GRIDS, MESSAGE_COL, LABEL_COL
 
 # Import utils
-from utils.logger import get_logger, set_log_level, log_level_from_string, LogLevel
+from utils.logger import get_logger, set_log_level, log_level_from_string
 from utils.utils import format_time_elapsed
+
+from utils.config import (
+    MLFLOW_EXPERIMENT_NAME,
+    MLFLOW_TRACKING_URI,
+    LOGREG_PARAM_GRID,
+    NB_FEATURES_DEFAULT,
+)
 
 import mlflow
 import mlflow.sklearn
@@ -36,16 +39,18 @@ def run_pipeline(args):
 
     # --- 1. SETUP MLFLOW ---
     if args.mlflow:
-        mlflow.set_experiment("spam-detection-pipeline")
-        
+        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+        mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
+        mlflow.start_run(run_name="spam_pipeline_logreg")
+   
         # Tags for organization
         mlflow.set_tag("dataset.name", "spam_collection")
-        mlflow.set_tag("model.type", args.model)
+        mlflow.set_tag("model.type", "logistic_regression")
         mlflow.set_tag("optimization", "enabled" if args.optimize else "disabled")
         
         # Log launch parameters
         mlflow.log_params({
-            "model_type": args.model,
+            "model_type": "logistic_regression",
             "max_features": args.n_features,
             "optimize": args.optimize
         })
@@ -93,7 +98,7 @@ def run_pipeline(args):
         logger.step("Model Training & Cross-Validation", 3)
         
         # Create model
-        model = trainer.create_model(args.model)
+        model = trainer.create_model("logistic_regression")
         
         # Variables to store results
         best_model = model
@@ -101,19 +106,15 @@ def run_pipeline(args):
         # Case A: Optimization (GridSearch)
         if args.optimize:
             with logger.timer("Hyperparameter Optimization"):
-                param_grid = DEFAULT_PARAM_GRIDS.get(args.model, {})
-                if not param_grid:
-                    logger.warning(f"No param grid for {args.model}, skipping optimization.")
-                else:
-                    best_model, best_params, best_score = evaluator.hyperparameter_optimization_cv(
-                        model=model,
-                        param_grid=param_grid,
-                        X=train_features,
-                        y=train_labels,
+                best_model, best_params, best_score = evaluator.hyperparameter_optimization_cv(
+                    model=best_model,
+                    param_grid=LOGREG_PARAM_GRID,
+                    X=train_features,
+                    y=train_labels,
                     )
-                    logger.success(f"Best params found: {best_params}")
-                    if args.mlflow:
-                        mlflow.log_params({f"opt_{k}": v for k, v in best_params.items()})
+                logger.success(f"Best params found: {best_params}")
+                if args.mlflow:
+                    mlflow.log_params({f"opt_{k}": v for k, v in best_params.items()})
 
         # Case B: Standard Cross-Validation
         with logger.timer("Cross-Validation"):
@@ -137,9 +138,6 @@ def run_pipeline(args):
         if args.mlflow and mlflow.active_run():
             input_example = train_features[:5].toarray() 
             signature = infer_signature(input_example, best_model.predict(train_features[:5]))
-            
-            if args.model == 'lightgbm':
-                os.environ["MLFLOW_LIGHTGBM_FLAVOR_DISABLED"] = "true"
 
             mlflow.sklearn.log_model(
                 sk_model=best_model,
@@ -153,7 +151,7 @@ def run_pipeline(args):
         end_time = time.time()
         
         summary = {
-            "Model": args.model,
+            "Model": "logistic_regression",
             "Features": args.n_features,
             "Optimized": args.optimize,
             "CV F1": f"{mean_f1:.3f}",
@@ -176,10 +174,8 @@ def run_pipeline(args):
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Spam Detection Pipeline Runner")
-    parser.add_argument('--model', type=str, default='logistic_regression', 
-                        choices=MODEL_TYPES, help='Model type to train')
-    parser.add_argument('--n-features', type=int, default=1000, 
-                        help='Max number of features for Vectorizer')
+    parser.add_argument('--n-features', type=int, default=NB_FEATURES_DEFAULT,
+                    help='Max number of features for Vectorizer')
     parser.add_argument('--optimize', action='store_true', 
                         help='Enable hyperparameter optimization')
     parser.add_argument('--mlflow', action='store_true', 
