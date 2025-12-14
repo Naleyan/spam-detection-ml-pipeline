@@ -76,12 +76,6 @@ STOP_WORDS_OPTIONS = [None, "english"]
 # =============================================================================
 # MODEL CONFIGURATION
 # =============================================================================
-
-# List of supported model types (matches logic in model_trainer.py)
-MODEL_TYPES = [
-    "logistic_regression"
-]
-
 # Default max iterations for Logistic Regression
 NB_ITERATIONS_DEFAULT: int = 1000
 
@@ -101,11 +95,8 @@ MLFLOW_TRACKING_URI = "mlruns"
 
 
 # Grilles d'hyperparamètres pour l'optimisation (Spam Detection)
-DEFAULT_PARAM_GRIDS = {
-    'logistic_regression': {
-        'C': [0.1, 1.0, 10.0],
-        'solver': ['liblinear', 'lbfgs'],
-        'max_iter': [1000]
-    }
+LOGREG_PARAM_GRID = {
+    "C": [0.1, 1.0, 10.0],
+    "solver": ["liblinear", "lbfgs"],
+    "max_iter": [1000],
 }
-
