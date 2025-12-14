@@ -97,6 +97,6 @@ MLFLOW_TRACKING_URI = "mlruns"
 # Grilles d'hyperparamètres pour l'optimisation (Spam Detection)
 LOGREG_PARAM_GRID = {
     "C": [0.1, 1.0, 10.0],
-    "solver": ["liblinear", "lbfgs"],
-    "max_iter": [1000],
+    "solver": ["saga"],    
+    "max_iter": [3000],
 }
